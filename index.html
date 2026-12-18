@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+
+  <!-- Viewport: render at the phone's real width, don't let pinch/double-tap
+       zoom the page (we want big fixed controls), and "viewport-fit=cover"
+       lets the zone color run under the iPhone notch / home bar. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+
+  <title>Ride Coach</title>
+
+  <!-- "Add to Home Screen" support.
+       manifest.json is the cross-browser standard (Android Chrome reads it).
+       iPhone Safari historically ignored parts of it, so Apple has its own
+       meta tags below; including both is the standard practice. -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#111111">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <!-- black-translucent = the status bar floats over our page content, so the
+       zone color fills the whole screen edge to edge. -->
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Ride Coach">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="icon" type="image/png" href="icon-192.png">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ============================================================
+       The page is a "single-page app": all screens live in this one
+       HTML file, and app.js shows exactly one at a time by toggling
+       the `hidden` attribute. (Standard pattern; avoids page reloads,
+       which would also reset the audio permission on iPhone.)
+       ============================================================ -->
+
+  <!-- Small badge shown only when ?speed=N is in the URL. -->
+  <div id="test-badge" class="test-badge" hidden></div>
+
+  <!-- ---------- Error screen (bad workouts.json, failed load) ---------- -->
+  <section id="screen-error" class="screen screen-error" hidden>
+    <h1>Can't load workouts</h1>
+    <!-- app.js fills this list with one readable message per problem. -->
+    <ul id="error-list"></ul>
+  </section>
+
+  <!-- ---------- Picker screen ---------- -->
+  <section id="screen-picker" class="screen screen-picker" hidden>
+    <header class="picker-header">
+      <h1>Ride Coach</h1>
+      <p class="subtitle">Pick a ride. Tap it to preview, then Start.</p>
+    </header>
+
+    <!-- app.js builds one card per workout inside this list. -->
+    <ul id="workout-list" class="workout-list"></ul>
+
+    <!-- Weekly pattern note (spec section 3). Static text, so it lives here. -->
+    <aside class="week-note">
+      <h2>Weekly pattern</h2>
+      <ul>
+        <li><b>Day 1:</b> Power Intervals or Quick Sprints</li>
+        <li><b>Day 2:</b> Endurance Base</li>
+        <li><b>Day 3:</b> Climb Builder</li>
+        <li><b>Day 4</b> (optional): Easy Spin</li>
+      </ul>
+      <p>Never put two hard days back to back.</p>
+      <p>Every 2 weeks, add one interval or raise the zone numbers by 2–3.</p>
+    </aside>
+  </section>
+
+  <!-- ---------- Timer screen (the main thing) ---------- -->
+  <section id="screen-timer" class="screen screen-timer" hidden>
+    <div class="timer-top">
+      <div id="t-label" class="t-label">Warm-up</div>
+      <div id="t-zone" class="t-zone">EASY</div>
+    </div>
+
+    <div class="targets">
+      <div class="target target-res">
+        <div class="target-name">Resistance</div>
+        <div id="t-res" class="target-value">25–35</div>
+      </div>
+      <div class="target target-cad">
+        <div class="target-name">Cadence</div>
+        <div id="t-cad" class="target-value">80–90</div>
+      </div>
+    </div>
+
+    <div id="t-countdown" class="t-countdown">3:00</div>
+
+    <div class="t-overall">
+      <div class="progress"><div id="t-progress" class="progress-fill"></div></div>
+      <div class="t-overall-text">
+        <span id="t-paused-flag" class="paused-flag" hidden>PAUSED</span>
+        <span id="t-total-left">45:00 left</span>
+      </div>
+    </div>
+
+    <div id="t-next" class="t-next">Next: …</div>
+
+    <!-- Controls. Big tap targets (min 64px tall) for sweaty fingers. -->
+    <div class="controls">
+      <button id="btn-back"  class="ctl" aria-label="Back">⏮<span>Back</span></button>
+      <button id="btn-pause" class="ctl ctl-main" aria-label="Pause">⏸<span>Pause</span></button>
+      <button id="btn-skip"  class="ctl" aria-label="Skip">⏭<span>Skip</span></button>
+      <button id="btn-end"   class="ctl" aria-label="End">■<span>End</span></button>
+    </div>
+
+    <!-- One-time note if the Screen Wake Lock API isn't available. -->
+    <div id="wake-note" class="wake-note" hidden>
+      Set Auto-Lock to Never while riding.
+      <button id="wake-note-close" class="wake-note-close" aria-label="Dismiss">✕</button>
+    </div>
+
+    <!-- In-page "End workout?" confirmation. Spec asks for this instead of
+         the browser's confirm() popup (which also blocks the timer loop). -->
+    <div id="confirm-end" class="overlay" hidden>
+      <div class="dialog">
+        <p>End this workout?</p>
+        <div class="dialog-buttons">
+          <button id="confirm-no"  class="btn btn-secondary">Keep riding</button>
+          <button id="confirm-yes" class="btn btn-danger">End</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- Finish screen ---------- -->
+  <section id="screen-finish" class="screen screen-finish" hidden>
+    <h1 id="f-title">Done!</h1>
+    <p id="f-workout" class="f-workout"></p>
+    <div class="f-time-label">Riding time</div>
+    <div id="f-time" class="f-time">0:00</div>
+    <button id="btn-done" class="btn btn-primary btn-big">Done</button>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>

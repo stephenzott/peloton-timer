@@ -1,0 +1,92 @@
+{
+  "zones": {
+    "z1":     { "name": "Easy",      "res": [25, 35], "cad": [80, 90],   "color": "#2E7DD7" },
+    "z2":     { "name": "Endurance", "res": [35, 45], "cad": [85, 95],   "color": "#12A150" },
+    "z3":     { "name": "Tempo",     "res": [45, 50], "cad": [85, 95],   "color": "#F2B705" },
+    "z4":     { "name": "Hard",      "res": [50, 58], "cad": [80, 90],   "color": "#F2711C" },
+    "climb":  { "name": "Climb",     "res": [55, 65], "cad": [60, 75],   "color": "#8E44AD" },
+    "sprint": { "name": "Sprint",    "res": [40, 50], "cad": [100, 115], "color": "#E03131" }
+  },
+  "workouts": [
+    {
+      "id": "endurance-base",
+      "name": "Endurance Base",
+      "description": "Steady endurance with 3 tempo pickups",
+      "segments": [
+        { "zone": "z1", "sec": 180, "label": "Warm-up" },
+        { "zone": "z2", "sec": 120, "label": "Warm-up" },
+        { "repeat": 3, "segments": [
+          { "zone": "z2", "sec": 480, "label": "Endurance" },
+          { "zone": "z3", "sec": 120, "label": "Pickup" }
+        ]},
+        { "zone": "z2", "sec": 300, "label": "Endurance" },
+        { "zone": "z1", "sec": 300, "label": "Cool-down" }
+      ]
+    },
+    {
+      "id": "power-intervals",
+      "name": "Power Intervals",
+      "description": "6 × 1-min hard efforts",
+      "segments": [
+        { "zone": "z1", "sec": 180, "label": "Warm-up" },
+        { "zone": "z2", "sec": 120, "label": "Warm-up" },
+        { "zone": "z3", "sec": 60,  "label": "Warm-up" },
+        { "repeat": 6, "segments": [
+          { "zone": "z4", "sec": 60,  "label": "Interval" },
+          { "zone": "z1", "sec": 120, "label": "Recover" }
+        ]},
+        { "zone": "z1", "sec": 360, "label": "Cool-down" }
+      ]
+    },
+    {
+      "id": "climb-builder",
+      "name": "Climb Builder",
+      "description": "4 × 4-min seated climbs",
+      "segments": [
+        { "zone": "z1",    "sec": 180, "label": "Warm-up" },
+        { "zone": "z2",    "sec": 120, "label": "Warm-up" },
+        { "zone": "climb", "sec": 240, "label": "Climb 1 of 4" },
+        { "zone": "z1",    "sec": 180, "label": "Recover 1 of 3" },
+        { "zone": "climb", "sec": 240, "label": "Climb 2 of 4" },
+        { "zone": "z1",    "sec": 180, "label": "Recover 2 of 3" },
+        { "zone": "climb", "sec": 240, "label": "Climb 3 of 4" },
+        { "zone": "z1",    "sec": 180, "label": "Recover 3 of 3" },
+        { "zone": "climb", "sec": 240, "label": "Climb 4 of 4" },
+        { "zone": "z1",    "sec": 300, "label": "Cool-down" }
+      ]
+    },
+    {
+      "id": "quick-sprints",
+      "name": "Quick Sprints",
+      "description": "8 × 20-sec all-out sprints",
+      "segments": [
+        { "zone": "z1", "sec": 120, "label": "Warm-up" },
+        { "zone": "z2", "sec": 120, "label": "Warm-up" },
+        { "repeat": 8, "segments": [
+          { "zone": "sprint", "sec": 20,  "label": "Sprint" },
+          { "zone": "z1",     "sec": 100, "label": "Recover" }
+        ]}
+      ]
+    },
+    {
+      "id": "easy-spin-20",
+      "name": "Easy Spin 20",
+      "description": "Easy recovery ride",
+      "segments": [
+        { "zone": "z1", "sec": 180, "label": "Warm-up" },
+        { "zone": "z2", "sec": 840, "label": "Steady" },
+        { "zone": "z1", "sec": 180, "label": "Cool-down" }
+      ]
+    },
+    {
+      "id": "easy-spin-30",
+      "name": "Easy Spin 30",
+      "description": "Easy recovery ride",
+      "segments": [
+        { "zone": "z1", "sec": 300,  "label": "Warm-up" },
+        { "zone": "z2", "sec": 1200, "label": "Steady" },
+        { "zone": "z1", "sec": 300,  "label": "Cool-down" }
+      ]
+    }
+  ]
+}

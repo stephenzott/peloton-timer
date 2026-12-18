@@ -1,0 +1,300 @@
+/* =====================================================================
+   style.css — layout and look.
+
+   A few CSS ideas used throughout (standard web practice):
+   - "Custom properties" (--name: value) are variables. app.js changes
+     --zone-bg and --zone-fg on the timer screen to recolor it.
+   - Sizes like `min(26vw, 15vh)` mean "26% of screen width or 15% of
+     screen height, whichever is smaller", so the big numbers fill a
+     phone without overflowing on short or narrow screens.
+   - `env(safe-area-inset-*)` is how far iPhone's notch / home bar
+     reaches into the screen, so we pad content away from them.
+   ===================================================================== */
+
+:root {
+  --bg: #111;           /* picker / finish background */
+  --card: #1d1d1f;      /* workout card background */
+  --text: #f4f4f5;
+  --muted: #a1a1aa;
+  --accent: #12A150;    /* Start / Done buttons */
+  --danger: #E03131;
+
+  /* Set by app.js for the current zone. Defaults are just placeholders. */
+  --zone-bg: #2E7DD7;
+  --zone-fg: #ffffff;
+
+  /* System font stack: SF Pro on iPhone, Roboto on Android, etc. */
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }   /* widths include padding: easier sizing math */
+
+html, body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-text-size-adjust: 100%;     /* stop iOS auto-enlarging text in landscape */
+  -webkit-tap-highlight-color: transparent;
+}
+
+[hidden] { display: none !important; }
+
+/* A screen fills at least the visible viewport. `dvh` = "dynamic viewport
+   height", which accounts for Safari's collapsing address bar. */
+.screen {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;  /* removes iOS's 300ms double-tap delay */
+}
+
+/* ---------- Generic buttons ---------- */
+.btn {
+  border: 0;
+  border-radius: 14px;
+  padding: 14px 20px;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.btn-primary   { background: var(--accent); color: #fff; }
+.btn-secondary { background: #3f3f46; color: #fff; }
+.btn-danger    { background: var(--danger); color: #fff; }
+.btn-big       { width: 100%; max-width: 420px; padding: 20px; font-size: 1.4rem; }
+
+/* ---------- Test badge ---------- */
+.test-badge {
+  position: fixed;
+  top: calc(6px + env(safe-area-inset-top));
+  right: 8px;
+  z-index: 50;
+  background: #000;
+  color: #ff0;
+  font: 700 12px/1 ui-monospace, monospace;
+  padding: 5px 8px;
+  border-radius: 6px;
+  opacity: 0.85;
+}
+
+/* ---------- Error screen ---------- */
+.screen-error h1 { color: #ff6b6b; }
+.screen-error li { margin-bottom: 10px; line-height: 1.4; font-family: ui-monospace, monospace; font-size: 14px; }
+
+/* =====================================================================
+   Picker screen
+   ===================================================================== */
+.picker-header h1 { margin: 8px 0 4px; font-size: 2rem; }
+.subtitle { margin: 0 0 16px; color: var(--muted); }
+
+.workout-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+
+.card {
+  background: var(--card);
+  border-radius: 16px;
+  overflow: hidden;
+}
+/* The tappable header row of each card. */
+.card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 16px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+.card-titles { flex: 1; min-width: 0; }
+.card-name { font-size: 1.15rem; font-weight: 700; }
+.card-desc { color: var(--muted); font-size: 0.95rem; margin-top: 2px; }
+.card-total {
+  font-size: 1.3rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Expanded part: strip + Start. */
+.card-body { padding: 0 16px 16px; }
+
+/* The "shape of the ride" strip: a flex row where each block's
+   flex-grow = its duration in seconds, so widths are proportional. */
+.strip {
+  display: flex;
+  height: 44px;
+  border-radius: 8px;
+  overflow: hidden;
+  gap: 1px;               /* hairline gaps make adjacent same-zone blocks visible */
+  background: #000;
+  margin-bottom: 8px;
+}
+.strip > div { min-width: 1px; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 4px 0 14px; font-size: 0.85rem; color: var(--muted); }
+.legend span::before {
+  content: "";
+  display: inline-block;
+  width: 10px; height: 10px;
+  border-radius: 2px;
+  margin-right: 5px;
+  background: var(--swatch);
+  vertical-align: -1px;
+}
+.card-body .btn-big { max-width: none; }
+
+.week-note {
+  margin-top: 22px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid #333;
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+.week-note h2 { margin: 0 0 6px; font-size: 1rem; color: var(--text); }
+.week-note ul { margin: 0 0 8px; padding-left: 18px; }
+.week-note p  { margin: 4px 0; }
+
+/* =====================================================================
+   Timer screen
+   Layout: a vertical flex column whose middle sections stretch.
+   ===================================================================== */
+.screen-timer {
+  background: var(--zone-bg);
+  color: var(--zone-fg);
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  /* Smooth color change between zones, but quick enough to feel instant. */
+  transition: background-color 0.25s linear, color 0.25s linear;
+  text-align: center;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Every number uses tabular (fixed-width) digits so the countdown
+   doesn't wobble sideways as digits change. */
+.screen-timer, .f-time { font-variant-numeric: tabular-nums; }
+
+.t-label { font-size: 1.1rem; font-weight: 600; opacity: 0.85; min-height: 1.3em; }
+.t-zone {
+  font-size: min(13vw, 7vh);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  line-height: 1.05;
+}
+
+.targets { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 0.5vh; }
+.target-name {
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  opacity: 0.8;
+}
+.target-value { font-weight: 800; line-height: 1; letter-spacing: -0.02em; white-space: nowrap; }
+/* Resistance = the biggest text on screen (spec). */
+.target-res .target-value { font-size: min(27vw, 16vh); }
+/* Cadence = nearly as big. 20vw keeps "100–115" inside a 375px screen. */
+.target-cad .target-value { font-size: min(20vw, 11vh); }
+
+.t-countdown {
+  font-size: min(19vw, 10vh);
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.t-overall { margin: 6px 0 4px; }
+.progress {
+  height: 6px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--zone-fg) 25%, transparent);
+  overflow: hidden;
+}
+.progress-fill { height: 100%; width: 0%; background: var(--zone-fg); }
+.t-overall-text { margin-top: 4px; font-size: 0.95rem; font-weight: 600; opacity: 0.9; display: flex; justify-content: center; gap: 12px; }
+.paused-flag { font-weight: 900; letter-spacing: 0.1em; }
+
+.t-next {
+  font-size: 1.05rem;
+  font-weight: 600;
+  padding: 10px 8px;
+  margin: 4px 0 10px;
+  border-radius: 12px;
+  background: color-mix(in srgb, #000 18%, transparent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.controls { display: grid; grid-template-columns: 1fr 1.4fr 1fr 1fr; gap: 8px; }
+.ctl {
+  min-height: 68px;
+  border: 0;
+  border-radius: 14px;
+  background: color-mix(in srgb, #000 22%, transparent);
+  color: var(--zone-fg);
+  font-size: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+.ctl span { font-size: 0.8rem; font-weight: 700; margin-top: 4px; }
+.ctl:active { transform: scale(0.96); }
+.ctl-main { background: color-mix(in srgb, #000 35%, transparent); }
+
+.wake-note {
+  position: absolute;
+  left: 16px; right: 16px;
+  top: calc(40px + env(safe-area-inset-top));
+  background: #000;
+  color: #fff;
+  padding: 12px 44px 12px 14px;
+  border-radius: 12px;
+  font-size: 0.95rem;
+  text-align: left;
+}
+.wake-note-close {
+  position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+  border: 0; background: transparent; font-size: 1.1rem; padding: 10px;
+}
+
+/* ---------- In-page confirm overlay ---------- */
+.overlay {
+  position: fixed; inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px;
+  z-index: 40;
+}
+.dialog {
+  background: #1d1d1f;
+  color: #fff;
+  border-radius: 18px;
+  padding: 22px 18px 18px;
+  width: 100%;
+  max-width: 360px;
+}
+.dialog p { font-size: 1.3rem; font-weight: 700; margin: 0 0 18px; }
+.dialog-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.dialog-buttons .btn { padding: 18px 10px; }
+
+/* =====================================================================
+   Finish screen
+   ===================================================================== */
+.screen-finish {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; gap: 6px;
+}
+.screen-finish h1 { font-size: 2.6rem; margin: 0; }
+.f-workout { color: var(--muted); font-size: 1.1rem; margin: 0 0 28px; }
+.f-time-label { color: var(--muted); text-transform: uppercase; letter-spacing: 0.12em; font-weight: 700; font-size: 0.9rem; }
+.f-time { font-size: min(24vw, 120px); font-weight: 800; margin-bottom: 36px; }
