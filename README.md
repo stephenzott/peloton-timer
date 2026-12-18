@@ -106,11 +106,10 @@ To update the live site later, commit and push again. Pages redeploys on its own
 ## Riding notes
 
 - **Sound and the silent switch:** the app asks iOS (Safari 16.4 and later) for a
-  "playback" audio session, so beeps should sound even with the ringer switch
-  on silent. Side effect: this can pause music playing **from the phone itself**.
-  The bike's own audio isn't affected. On older iOS versions the silent switch
-  mutes the beeps, so turn the ringer on while riding.
-  *(Still to check on a real iPhone.)*
+  "playback" audio session, so beeps sound even with the ringer switch on
+  silent (confirmed on a real iPhone, December 2026). Side effect: this can pause music playing
+  **from the phone itself**. The bike's own audio isn't affected. On older iOS
+  versions the silent switch mutes the beeps, so turn the ringer on while riding.
 - **Screen staying on:** the app uses the Screen Wake Lock API. If your browser
   doesn't support it, or Low Power Mode blocks it, the app shows a note: set
   **Settings → Display & Brightness → Auto-Lock → Never** while riding.
